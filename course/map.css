@@ -1,0 +1,9 @@
+/* A slope with level lines; the higher, the darker. Orange marks where the reader is. Nodes have the classes "done" and "here". */
+#map-picture { --blue: #0369a1; --orange: #c2410c; overflow: hidden; border-radius: 14px; background: var(--wash); }
+:root[data-theme=dark] #map-picture { --blue: #4fb3e8; --orange: #f0804a; }
+#map-picture svg { width: 100%; height: 100%; display: block; }
+#map-picture .land { fill: var(--blue); } #map-picture .level { fill: none; stroke: var(--ink); stroke-width: 1.6; opacity: .55; }
+#map-picture .node circle { fill: var(--bg); stroke: var(--ink); stroke-width: 2; } #map-picture .node text { font-family: var(--math); text-anchor: middle; dominant-baseline: central; fill: var(--ink); }
+#map-picture .done circle { fill: var(--ink); } #map-picture .done text { fill: var(--bg); }
+#map-picture .here circle { fill: var(--orange); stroke: var(--bg); stroke-width: 3; } #map-picture .here text { fill: var(--bg); }
+#map-picture .node:is(:hover, :focus-visible) circle { stroke: var(--orange); stroke-width: 5; } #map-picture .node:focus-visible { outline: none; }

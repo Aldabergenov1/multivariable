@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title><!--TITLE--></title>
+<link rel="icon" href="data:image/svg+xml,<!--ICON-->">
+<style>/*STYLE*/</style>
+</head>
+<body data-page="map">
+<header class="bar">
+  <a class="brand" href="#" data-text="brand"></a>
+  <nav>
+    <a href="#" data-tab="map" data-text="map"></a>
+    <a href="#" data-tab="lesson" id="tab-lesson"></a>
+    <a href="#calc" data-tab="calc" data-text="calc"></a>
+  </nav>
+  <div class="settings">
+    <a href="#index" id="find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 1 0 0-13M15.5 15.5 20.5 20.5"/></svg></a>
+    <button type="button" id="lang"></button>
+    <button type="button" id="theme"></button>
+  </div>
+</header>
+
+<main id="map">
+  <div class="intro">
+    <h1 data-text="heading"></h1>
+    <p data-text="intro"></p>
+    <a class="go" id="go" href="#"></a>
+    <div id="move"></div>
+  </div>
+  <div class="map-side"><div id="map-picture"></div><p id="map-title" aria-hidden="true"></p></div>
+  <div class="stages" id="stages"></div>
+</main>
+
+<main id="index"></main>
+<div id="text"></div>
+<div id="calc">
+  <div class="sheet" id="sheet">
+    <button type="button" id="sheet-toggle" aria-controls="calc"><i></i><span id="sheet-title"></span></button>
+    <button type="button" id="sheet-size"><i></i></button>
+  </div>
+</div>
+<!--LESSONS-->
+<script type="text/plain" id="calc-source"><!--CALC--></script>
+<script>/*KATEX*/</script>
+<script>
+const LESSONS = /*LIST*/null;
+(() => {
+/*SCRIPT*/
+})();
+</script>
+</body>
+</html>

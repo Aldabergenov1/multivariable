@@ -1,0 +1,15 @@
+# build output: npm run build
+course.html
+_site/
+
+node_modules/
+.claude/
+*.log
+.DS_Store
+Thumbs.db
+
+# books and notes: never published
+sources/
+
+# working notes
+PLAN.md
