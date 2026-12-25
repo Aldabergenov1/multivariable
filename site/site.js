@@ -8,7 +8,7 @@ import { createSheet } from './sheet.js';
 import { createGuide } from './guide.js';
 import { createProgress } from './progress.js';
 import { COURSE } from '../course/config.js';
-import { drawMap } from '../course/map.js';
+import * as map from '../course/map.js';
 
 const $ = (id) => document.getElementById(id);
 const store = {
@@ -92,16 +92,42 @@ $('text').addEventListener('focusin', (e) => { if (e.target.matches('input') && 
 
 // ---------- roadmap ----------
 
+// drawMap gives the markup with the links. A map that answers to the hand has liveMap(svg, props) too: it gets pick(k) and note(text), and returns
+// show(k), which the shell calls when a lesson is chosen on the map or in the list. Such a map always has a chosen lesson: on a touch screen
+// a tap only chooses, since the circles are small, and the button under the picture opens.
+
+let chosen = null; // id of the lesson chosen on a live map: it outlives a change of the theme and the language
+let choose = () => {};
+
 function showPicture() {
-  const list = lessons(), here = progress.last;
-  $('map-picture').innerHTML = drawMap({ lessons: list, isDone: progress.isDone, here, dark: theme === 'dark', t: t() });
-  const say = (l) => { $('map-title').textContent = l ? `${l === rest ? `${t().stopped} ` : ''}${list.indexOf(l) + 1}. ${l.title}` : '\u00a0'; };
-  const rest = list.find((l) => l.id === here);
-  say(rest);
-  for (const n of $('map-picture').querySelectorAll('.node')) {
-    n.onpointerenter = n.onfocus = () => say(list[n.dataset.k]);
-    n.onpointerleave = n.onblur = () => say(rest);
+  const list = lessons(), here = progress.last, root = $('map-picture'), rest = list.findIndex((l) => l.id === here), live = Boolean(map.liveMap);
+  const props = { lessons: list, isDone: progress.isDone, here, dark: theme === 'dark', phone: phone.matches, t: t() };
+  root.innerHTML = map.drawMap(props);
+  const nodes = [...root.querySelectorAll('.node')];
+  const say = (k) => { $('map-title').textContent = k < 0 ? '\u00a0' : `${k === rest ? `${t().stopped} ` : ''}${k + 1}. ${list[k].title}`; };
+  $('map-note').hidden = $('map-open').hidden = !live;
+  if (!live) {
+    say(rest);
+    nodes.forEach((n, k) => { n.onpointerenter = n.onfocus = () => say(k); n.onpointerleave = n.onblur = () => say(rest); });
+    return;
   }
+  let now = -1, finger = false;
+  const pick = (k) => {
+    if (k === now) return;
+    nodes[now]?.classList.remove('on'); nodes[k].classList.add('on');
+    now = k; chosen = list[k].id;
+    say(k); $('map-open').href = `#lesson/${chosen}`;
+    show(k);
+  };
+  const show = map.liveMap(root.querySelector('svg'), { ...props, pick, note: (text) => { $('map-note').textContent = text; } });
+  root.onpointerdown = (e) => { finger = e.pointerType !== 'mouse'; };
+  nodes.forEach((n, k) => {
+    n.onpointerenter = (e) => { if (e.pointerType === 'mouse') pick(k); };
+    n.onfocus = () => pick(k);
+    n.onclick = (e) => { if (finger && e.detail) { e.preventDefault(); pick(k); } }; // Enter has no detail and opens at once
+  });
+  choose = pick;
+  pick(Math.max(0, list.findIndex((l) => l.id === (chosen ?? here))));
 }
 
 function showMap() {
@@ -112,7 +138,7 @@ function showMap() {
     return [
       el('h2', {}, stage, n ? el('span', { className: 'part', textContent: t().part(n, mine.length) }) : ''),
       el('ol', {}, ...mine.map((l) => el('li', {},
-        el('a', { href: `#lesson/${l.id}`, className: progress.isDone(l.id) ? 'done' : '' },
+        el('a', { href: `#lesson/${l.id}`, className: progress.isDone(l.id) ? 'done' : '', onpointerenter: (e) => { if (e.pointerType === 'mouse') choose(list.indexOf(l)); } },
           el('span', { className: 'n', textContent: list.indexOf(l) + 1 }),
           el('span', {}, el('b', { textContent: l.title }), progress.isDone(l.id) ? el('i', { className: 'tick', title: t().done, textContent: ' ✓' }) : '', l.optional ? el('i', { className: 'optional', textContent: t().optional }) : '', el('small', { textContent: l.short })),
         )))),
@@ -331,7 +357,7 @@ function openLesson(id, block, sameSpot) {
 // ---------- language, theme, navigation ----------
 
 const phone = matchMedia('(max-width: 520px)');
-phone.addEventListener('change', () => applySettings());
+phone.addEventListener('change', () => { applySettings(); if (document.body.dataset.page === 'map') showPicture(); });
 
 function applySettings() {
   document.documentElement.lang = lang;
@@ -379,7 +405,7 @@ async function route(sameSpot) {
   const name = known ? 'lesson' : ['calc', 'index'].includes(page) ? page : 'map';
   document.body.dataset.page = name;
   sleepOrWake();
-  if (known) progress.visit(id);
+  if (known) { progress.visit(id); chosen = null; } // back on the map this lesson is the chosen one
   showLessonTab();
   for (const a of document.querySelectorAll('[data-tab]')) if (a.dataset.tab === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   if (name === 'index') $('find').setAttribute('aria-current', 'page'); else $('find').removeAttribute('aria-current');

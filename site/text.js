@@ -1,7 +1,7 @@
 // Interface texts of the course site. What depends on the subject is in course/config.js.
 export const TEXT = {
   ru: {
-    map: 'Дорожная карта', mapShort: 'Карта', calc: 'Калькулятор', lesson: (n) => `Урок ${n}`,
+    map: 'Дорожная карта', mapShort: 'Карта', calc: 'Калькулятор', lesson: (n) => `Урок ${n}`, openLesson: 'Открыть урок',
     start: 'Начать', resume: 'Продолжить', repeat: 'Повторить', done: 'пройден', here: 'вы остановились здесь', part: (n, all) => `${n}\u00a0из\u00a0${all}`,
     move: 'Перенести прогресс', moved: 'Ссылка скопирована. Открой её на другом устройстве, и отметки появятся там.', moveBy: 'Скопируй ссылку и открой её на другом устройстве:',
     bring: (lessons, tasks) => `В ссылке есть новое: уроков ${lessons}, задач ${tasks}. Добавить к тому, что уже отмечено здесь?`, add: 'Добавить', skip: 'Не надо', added: 'Прогресс добавлен.', nothingNew: 'Всё из этой ссылки здесь уже отмечено.', broken: 'Ссылка повреждена, прогресс из неё не прочитать.',
@@ -17,7 +17,7 @@ export const TEXT = {
     theme: 'Тёмная или светлая тема', language: 'English version', unfold: 'Развернуть калькулятор', fold: 'Свернуть калькулятор', full: 'На весь экран', half: 'На половину экрана', answer: 'Ответ', guess: 'Сначала угадай', reply: 'Показать ответ',
   },
   en: {
-    map: 'Roadmap', mapShort: 'Map', calc: 'Calculator', lesson: (n) => `Lesson ${n}`,
+    map: 'Roadmap', mapShort: 'Map', calc: 'Calculator', lesson: (n) => `Lesson ${n}`, openLesson: 'Open the lesson',
     start: 'Start', resume: 'Continue', repeat: 'Review', done: 'done', here: 'you stopped here', part: (n, all) => `${n}\u00a0of\u00a0${all}`,
     move: 'Transfer the progress', moved: 'The link is copied. Open it on another device, and the marks will appear there.', moveBy: 'Copy the link and open it on another device:',
     bring: (lessons, tasks) => `The link brings something new: lessons ${lessons}, problems ${tasks}. Add to what is marked here?`, add: 'Add', skip: 'No, thanks', added: 'The progress is added.', nothingNew: 'Everything from this link is already marked here.', broken: 'The link is damaged, the progress cannot be read.',

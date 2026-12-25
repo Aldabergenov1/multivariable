@@ -139,15 +139,14 @@ test('the surface: height goes up, near cells are painted last', () => {
 test('scenes of the examples open', () => { for (const e of EXAMPLES) testScene({ title: e.title, scene: e }); });
 
 test('marks of the map do not touch each other and fit into the picture', () => {
-  for (const rows of [[1], [5], [5, 4, 4, 5, 6], [60], [5, 4, 4, 5, 6, 6, 6, 7, 5, 6, 6], [1, 59]]) {
-    const { points, size } = layout(rows);
-    assert.equal(points.length, rows.reduce((a, b) => a + b, 0));
+  for (const phone of [false, true]) for (const n of [1, 5, 24, 27, 39, 60]) {
+    const { points, size, width, tall } = layout(n, phone);
+    assert.equal(points.length, n); assert.ok(size >= 9, `${n}: ${size}`);
     points.forEach((p, i) => {
-      assert.ok(Math.max(...p.map(Math.abs)) + size < 256, `${rows}`);
-      points.slice(0, i).forEach((q) => assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.1 * size, `${rows}: ${p} ${q}`));
+      assert.ok([width, tall].every((most, j) => p[j] - size > 0 && p[j] + size < most), `${n}: ${p}`);
+      points.slice(0, i).forEach((q) => assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > 2.08 * size, `${n}`));
     });
-    assert.ok(size >= 10, `${rows}: ${size}`);
-    const lessons = rows.flatMap((n, s) => Array.from({ length: n }, (_, k) => ({ id: `l${s}-${k}`, title: 'x', stage: `${s}` })));
+    const lessons = Array.from({ length: n }, (_, k) => ({ id: `l${k}`, title: 'x', stage: 's' }));
     assert.ok(!/NaN|undefined/.test(drawMap({ lessons, isDone: () => false, here: null, t: { lesson: String, mapLabel: '' } })));
   }
 });

@@ -7,7 +7,7 @@ export const COURSE = {
     brand: 'Поле', site: 'Склоны и потоки: функции многих переменных',
     heading: 'Склоны и потоки: функции многих переменных',
     intro: 'Функция двух переменных — это местность: у неё есть вершины, склоны и карта с линиями уровня. Рядом с текстом открыт калькулятор: точку можно тащить по карте, а поверхность поворачивать. Нужны производная и интеграл из курса «Предел» и немного матриц из «Базиса».',
-    mapLabel: 'Уроки на линиях уровня', searchFor: 'например, градиент',
+    mapLabel: 'Уроки на тропе, карта с линиями уровня', heightHere: (h) => `Высота ${h} м, стрелка показывает самый крутой подъём`, searchFor: 'например, градиент',
     placeholder: 'например 1/2 или (3, −1)', placeholderF: (v) => `формула от ${v}`, // hints in the fields for answers
     book: (s) => `Подробнее у Пискунова: ${s}`, // under lessons with a "book:" line
   },
@@ -15,7 +15,7 @@ export const COURSE = {
     brand: 'Field', site: 'Slopes and flows: functions of several variables',
     heading: 'Slopes and flows: functions of several variables',
     intro: 'A function of two variables is a piece of land: it has peaks, slopes and a map with level lines. A calculator is open next to the text: a point can be dragged on the map, and the surface can be turned. You need the derivative and the integral from the course “Limit” and a little about matrices from “Basis”.',
-    mapLabel: 'Lessons on level lines', searchFor: 'for example, gradient',
+    mapLabel: 'Lessons on a trail, a map with level lines', heightHere: (h) => `Height ${h} m, the arrow shows the steepest way up`, searchFor: 'for example, gradient',
     placeholder: 'for example 1/2 or (3, −1)', placeholderF: (v) => `a formula in ${v}`, // hints in the fields for answers
     book: (s) => `More in Piskunov’s textbook: ${s}`, // under lessons with a "book:" line
   },
