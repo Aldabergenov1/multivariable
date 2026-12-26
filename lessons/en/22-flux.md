@@ -2,6 +2,7 @@ title: Surface and flux
 stage: Flows
 short: How much passes through a window
 terms: area of a surface; orientation of a surface
+also: surface integral; flux through a surface
 book: II, §2.7, 3.5–3.6
 
 You hold a net across the wind, and all of the air goes through it. You turn it edgewise, and nothing goes through. The flux depends on the field, on the area and on how the surface stands.

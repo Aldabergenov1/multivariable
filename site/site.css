@@ -22,9 +22,10 @@ nav a { text-decoration: none; line-height: var(--bar); padding: 0 12px; font-si
 nav a:hover { color: var(--ink); }
 nav a[aria-current] { color: var(--ink); box-shadow: inset 0 -3px var(--accent); }
 
-#map, #text, #calc, #index { display: none; }
+#map, #text, #calc, #index, #review { display: none; }
 [data-page=map] #map { display: grid; }
-[data-page=index] #index { display: block; }
+[data-page=index] #index, [data-page=review] #review { display: block; }
+[data-page=review] #calc { display: block; position: fixed; inset: var(--bar) 100vw 0 -100vw; visibility: hidden; } /* checks the answers from behind the left edge: phones may still paint a hidden frame */
 [data-page=lesson] #text, [data-page=lesson] #calc, [data-page=calc] #calc { display: block; }
 
 /* Roadmap. The picture itself is styled in course/map.css */
@@ -95,11 +96,18 @@ table { border-collapse: collapse; font-size: 18px; } th, td { text-align: left;
 .terms .letter { font: 700 20px var(--math); padding-top: 12px; break-after: avoid; } .terms span { color: var(--soft); }
 .target { animation: target 2.4s; } @keyframes target { from { background: color-mix(in srgb, var(--accent) 30%, transparent); } }
 
+/* Review */
+#review { max-width: 720px; margin: 0 auto; padding: 40px 28px 80px; } #review h1 { font-size: 36px; } #review h2 { font: 700 24px/1.25 var(--math); margin: 38px 0 10px; }
+.debts { padding-left: 22px; } .debts span, .from { color: var(--soft); } .from { margin: 12px 0 0; font-size: 17px; }
+.result { background: var(--wash); border-radius: 10px; padding: 16px 20px 4px; margin: 28px 0 0; } .result ul { margin: 0 0 14px; padding-left: 22px; }
+.stages .to-review { display: inline-block; margin-left: 12px; padding: 0; border: 0; font-weight: 400; font-size: 16px; color: var(--soft); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; } .stages .to-review:hover { background: none; color: var(--ink); }
+@media (max-width: 760px) { [data-tab=review] { display: none; } } /* there the map leads to it */
+
 /* Problems */
 .task { position: relative; border: 1px solid var(--line); border-radius: 10px; padding: 14px 20px 16px; margin: 20px 0; }
 .task .label { margin: 0 0 4px; color: var(--soft); font-size: 16px; }
 .badge { display: none; margin-left: 10px; color: var(--good); }
-.task.solved .badge { display: inline; }
+.task.solved .badge { display: inline; } .task.helped .badge { color: var(--soft); }
 .task h3 { font-weight: 400; font-size: 19px; line-height: 1.55; margin-bottom: 10px; }
 .option { display: block; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 15px; margin: 7px 0 0; min-height: 46px; }
 .option:enabled:hover { background: var(--wash); }

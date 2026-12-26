@@ -2,6 +2,7 @@ title: Slicing along and across
 stage: Multiple integrals
 short: Two ordinary integrals instead of a double one
 terms: iterated integral; order of integration
+also: changing the order of integration; Fubini theorem
 book: II, §2.2–2.4
 
 A loaf of bread can be sliced across or along. The slices will be different, the bread is the same. For the double integral this is a ready way to compute.

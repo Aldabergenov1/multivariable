@@ -2,6 +2,7 @@ title: The tangent plane
 stage: Relief and map
 short: Under a glass any smooth slope is flat
 terms: differentiability; normal to a surface
+also: total differential; linear approximation
 book: I, §8.7–8.9, 9.6
 
 Under a magnifying glass a curve turned into a straight line. What will the glass show if we point it at a map?

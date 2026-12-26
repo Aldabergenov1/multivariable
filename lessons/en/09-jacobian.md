@@ -2,6 +2,7 @@ title: The Jacobian matrix
 stage: The gradient and motion
 short: Any smooth map is a matrix when seen up close
 terms: map of the plane; Jacobian
+also: Jacobian; matrix of partial derivatives
 book: II, §2.6
 
 On a world map in the Mercator projection Greenland looks as large as Africa, and in fact it is about fourteen times smaller. But a city plan taken from the same map is right: the streets cross at the correct angles. The map strongly distorts the whole and almost does not distort the small.

@@ -6,10 +6,10 @@ export const wordsOf = (text) => normal(text).match(/[\p{L}\p{N}]+/gu) || [];
 /** Beginning of a word that survives declension: «лемма» also finds «лемме», «Жордана» finds «Жордан». */
 const stem = (word) => (word.length > 4 ? word.slice(0, Math.max(4, word.length - 2)) : word);
 
-const WEIGHT = { def: 6, example: 3, heading: 3 };
+const WEIGHT = { lesson: 40, def: 6, example: 3, heading: 3 }; // a lesson with all the words in its title is what was looked for
 
 /**
- * parts: [{ title, text, kind }]. Returns those that contain every word of the query, the best first.
+ * parts: [{ title, text, kind, also? }], also is found but not shown: other names of the same thing. Returns those that contain every word of the query, the best first.
  * A match in the title is worth more than in the text, whole words and words standing together more than scattered ones.
  */
 export function find(query, parts) {
@@ -20,7 +20,7 @@ export function find(query, parts) {
   const together = (list) => list.some((_, k) => stems.every((s, i) => list[k + i]?.startsWith(s)));
   const scored = [];
   for (const part of parts) {
-    part.words ??= { title: wordsOf(part.title), text: wordsOf(part.text) };
+    part.words ??= { title: wordsOf(part.title), text: wordsOf(`${part.text} ${part.also || ''}`) };
     const { title, text } = part.words;
     if (!stems.every((s) => starts(title, s) || starts(text, s))) continue;
     let score = WEIGHT[part.kind] || 0;

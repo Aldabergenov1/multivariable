@@ -2,6 +2,7 @@ title: The triple integral
 stage: Multiple integrals
 short: A body of cubes and the cells of a ball
 terms: cylindrical coordinates; spherical coordinates
+also: volume of a ball; center of mass
 book: II, §2.11–2.13
 
 A scanner divides the body into cubes and finds the density of each. To get the mass, the densities are multiplied by the volume of a cube and added. There are no heights and columns any more, we add up space itself.

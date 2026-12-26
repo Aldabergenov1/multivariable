@@ -2,6 +2,7 @@ title: A curve in space
 stage: The gradient and motion
 short: Velocity looks ahead, acceleration looks anywhere
 terms: vector function; radius of curvature
+also: arc length; velocity and acceleration; curvature
 book: I, §9.1–9.4
 
 A car enters a turn, the needle of the speedometer stands still, and you are pressed against the door. The speed on the dial does not change, but there is an acceleration. To see where it comes from, the velocity has to be treated as a vector.

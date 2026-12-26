@@ -2,6 +2,7 @@ title: Vectors in space
 stage: Relief and map
 short: Two directions give birth to a third one, across both
 terms: right-hand rule; normal vector
+also: cross product; dot product; equation of a plane
 book: I, §9.1, 9.6
 
 You screw a lid on: the hand moves in a circle, and the lid goes down, across the circle. A turn in a plane and the direction across it are related, and this relation is written by the vector product. It will be needed wherever there is a surface: a plane has no single “slope”, but it has a direction across.

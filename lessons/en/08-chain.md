@@ -2,6 +2,7 @@ title: A point rides along a path
 stage: The gradient and motion
 short: How fast the height changes when you walk yourself
 terms: chain rule for several variables; implicit function
+also: chain rule; implicit differentiation
 book: I, §8.10–8.11
 
 You walk along a mountain path, and your watch shows the rate of climb: so many meters per minute. Where does this number come from? It depends on the slope and on where and how fast you go.

@@ -2,6 +2,7 @@ title: Surfaces and level lines
 stage: Relief and map
 short: How to draw a mountain on a flat sheet
 terms: domain; height map
+also: function of two variables; level lines
 book: I, §8.1–8.2, 8.13
 
 A weather forecast, a hiking map and a thermal picture of a processor are built in the same way: every point of a plane is given a number. Temperature, height, temperature again. This is a function of two variables.

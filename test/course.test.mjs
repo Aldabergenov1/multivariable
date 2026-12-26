@@ -2,14 +2,19 @@
 // What a scene or an answer means in this subject is told by test/engine.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { readCourse } from '../site/course.mjs';
 import { find, placeOf } from '../site/search.js';
 import { createProgress } from '../site/progress.js';
 import { COURSE } from '../course/config.js';
 import { drawMap } from '../course/map.js';
 import { TEXT } from '../site/text.js';
+import { dice } from '../site/random.js';
+import { makeProblem, makeSet } from '../site/review.js';
+import { REVIEW } from '../course/review.js';
 import { SOLUTIONS, checkAnswer, checkScene, testScene, verify } from './engine.mjs';
 
+const katex = createRequire(import.meta.url)('../vendor/katex/katex.min.cjs');
 const { ru, en } = readCourse();
 const text = (row) => (Array.isArray(row) ? row[0] : row);
 
@@ -80,6 +85,67 @@ test('search: word forms, order of the results, index entries', () => {
 const memory = (data = {}) => ({
   get: (key, fallback) => data[key] ?? fallback, set: (key, value) => { data[key] = String(value); },
   json: (key, fallback) => { try { return JSON.parse(data[key]) ?? fallback; } catch { return fallback; } },
+});
+
+test('search: a lesson is found by its title and by other names of its subject', () => {
+  for (const all of [ru, en]) {
+    const parts = all.map((l) => ({ kind: 'lesson', title: l.title, text: l.short, also: [...l.terms, ...l.also].join(' '), id: l.id }));
+    for (const l of all) { assert.equal(find(l.title, parts)[0].id, l.id, l.title); for (const name of l.also) assert.ok(find(name, parts).some((p) => p.id === l.id), name); }
+  }
+});
+
+// Every generator of course/review.js on many seeds: the answer is accepted, computed in another way it is the same, traps are not right answers.
+REVIEW.forEach((maker, k) => {
+  const stageOf = (all, id) => all.find((l) => l.id === id)?.stage;
+  test(`review ${k + 1}: ${maker.lesson}`, () => {
+    assert.ok(stageOf(ru, maker.lesson), 'no such lesson');
+    const texts = new Set(), traps = new Map();
+    for (let seed = 1; seed <= 40; seed++) {
+      const [a, b] = [0, 1].map((l) => makeProblem(maker, seed, l));
+      texts.add(a.title);
+      for (const [p, l] of [[a, 0], [b, 1]]) {
+        const all = [p.title, p.solution, ...(p.options || []).flatMap((o) => [o.text, o.why]), ...(p.spec?.wrong || []).map((w) => w.say)].join(' ');
+        assert.ok(!/undefined|NaN|\$|\[object/.test(all), all);
+        if (l) assert.ok(!/[А-Яа-яЁё]/.test(all), `Cyrillic: ${all}`);
+        for (const [, tex] of all.matchAll(/<span class="tex">(.*?)<\/span>/g)) katex.renderToString(tex.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'), { throwOnError: true, strict: 'ignore' });
+      }
+      if (a.options) { assert.equal(a.options.filter((o) => o.right).length, 1, a.title); continue; }
+      const r = checkAnswer(a.spec, a.spec.answer);
+      assert.equal(r.status, 'right', `${a.title}: ${a.spec.answer}: ${r.say}`);
+      assert.deepEqual([b.spec.answer, b.verify], [a.spec.answer, a.verify]);
+      assert.ok(a.verify, 'no verify');
+      verify({ title: `${a.title} [${a.spec.answer}]`, ...a.spec, verify: a.verify });
+      a.spec.wrong.forEach((w, n) => {
+        const got = checkAnswer(a.spec, w.value);
+        assert.notEqual(got.status, 'error', `${a.title}: ${w.value}: ${got.say}`);
+        const [count, all] = traps.get(n) || [0, 0];
+        traps.set(n, [count + (got.status === 'wrong'), all + 1]);
+      });
+    }
+    assert.ok(texts.size > 3, 'too few variants');
+    for (const [n, [count, all]] of traps) assert.ok(count >= 0.7 * all, `trap ${n + 1} coincides with the answer too often`);
+  });
+});
+
+test('review: every section has enough problems, a set does not depend on the language', () => {
+  for (const stage of new Set(ru.map((l) => l.stage))) {
+    const set = makeSet(REVIEW, (id) => ru.find((l) => l.id === id).stage, stage, 5), k = ru.findIndex((l) => l.stage === stage);
+    assert.ok(set.length >= (ru.length > 5 ? 6 : 1), `${stage}: ${set.length}`); // a course that has just begun may have fewer
+    assert.equal(new Set(set.map((s) => s.maker)).size, set.length);
+    assert.deepEqual(makeSet(REVIEW, (id) => en.find((l) => l.id === id).stage, en[k].stage, 5), set);
+  }
+  const r = dice(3), many = Array.from({ length: 500 }, () => r.other(-2, 2, 1));
+  assert.deepEqual([...new Set(many)].sort(), [-1, -2, 2]);
+});
+
+test('progress: a problem solved with help', () => {
+  const lessons = [{ id: 'a', tasks: 2 }, { id: 'b', tasks: 3 }], p = createProgress(memory(), lessons), q = createProgress(memory(), lessons);
+  p.solve('a', 0, true); p.solve('a', 1); p.solve('a', 1, true); p.solve('b', 2, true);
+  assert.deepEqual([[...p.helpedIn('a')], [...p.solvedIn('a')], p.isDone('a')], [[0], [0, 1], true]);
+  q.read(p.code()).apply();
+  assert.deepEqual([[...q.helpedIn('a')], [...q.helpedIn('b')]], [[0], [2]]);
+  p.solve('a', 0);
+  assert.equal(p.helpedIn('a').size, 0);
 });
 
 test('progress: where to continue, a link to another device', () => {

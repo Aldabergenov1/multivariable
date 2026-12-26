@@ -2,6 +2,7 @@ title: Divergence
 stage: Flows
 short: Where a field is born and where it vanishes
 terms: source and sink; divergence theorem
+also: divergence theorem; Gauss theorem
 book: II, §3.8
 
 All windows in a room are closed, but air comes out from under the door. So a gas cylinder is open somewhere inside. The flux through the walls gives the source away even if it is not seen.

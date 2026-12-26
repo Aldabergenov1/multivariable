@@ -2,6 +2,7 @@ title: Gradient descent
 stage: Peaks and descent
 short: Find the bottom seeing only the land under your feet
 terms: step size; method of least squares
+also: gradient descent; learning rate; linear regression
 book: I, §8.19
 
 A large language model has hundreds of billions of numbers, and for each of them one has to decide whether to increase or decrease it. Nobody solves the equation $\nabla f=0$ with so many unknowns. They simply go down the slope.

@@ -2,6 +2,7 @@ title: Partial derivatives
 stage: Relief and map
 short: Change one variable at a time
 terms: partial derivative; mixed derivative
+also: partial derivative; Schwarz theorem
 book: I, §8.3, 8.5–8.6, 8.12
 
 How cold it feels outside depends both on the temperature and on the wind. To see what the wind does by itself, the temperature has to be kept constant. The same is done with a function of two variables: one is frozen, the other one moves.

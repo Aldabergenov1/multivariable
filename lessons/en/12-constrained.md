@@ -2,6 +2,7 @@ title: Constrained extremum
 stage: Peaks and descent
 short: The highest place on a road
 terms: Lagrange multiplier; constraint
+also: Lagrange multipliers; Lagrange method
 book: I, §8.18
 
 A road goes around a mountain and does not visit the top. Where is its highest place? The gradient of the mountain is not zero there, and the last two lessons will not help. A map will.

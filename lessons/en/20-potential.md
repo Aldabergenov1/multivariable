@@ -2,6 +2,7 @@ title: When the path does not matter
 stage: Flows
 short: The work of a gradient is a difference of heights
 terms: potential; potential field
+also: path independence; conservative field
 book: II, §3.4
 
 Climb a mountain by a winding road or straight up: gravity will do the same work. For a wind this is not true, it pays to go around. How do these fields differ?

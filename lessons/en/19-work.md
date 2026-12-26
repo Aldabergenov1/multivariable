@@ -2,6 +2,7 @@ title: A vector field and work
 stage: Flows
 short: Carry a point through a field, and a number piles up
 terms: line integral; field line
+also: line integral; work of a force
 book: II, §3.1–3.2
 
 You ride a bicycle in a circle, and a steady wind blows. For half of the circle it helps, for half of it it hinders. Will it help in total? To answer, the contribution of the wind has to be added over the whole road.

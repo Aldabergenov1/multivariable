@@ -17,6 +17,8 @@
 // The header may have a line "optional: yes": the rest of the course does not need this lesson, and the reader is told so.
 // The header may have a line "terms: a; b": entries of the index besides the titles of definitions.
 //
+// The header may have a line "also: a; b": other names of the same things, only for the search. They need not occur in the text.
+//
 // An English lesson does not repeat scenes and answers: it takes them from the Russian one in order (parameter base).
 import { createRequire } from 'node:module';
 const katex = createRequire(import.meta.url)('../vendor/katex/katex.min.cjs');
@@ -162,5 +164,5 @@ export function parseLesson(source, file, base = null) {
     html += blocks[kind](unwrap(md(title)), body, title);
   }
   if (/:::/.test(html)) throw new Error(`${file}: unclosed block :::`);
-  return { id: file.replace(/^\d+-|\.md$/g, ''), ...meta, optional: meta.optional === 'yes', terms: meta.terms ? meta.terms.split('; ') : [], html, scenes, quizzes, inputs, tasks };
+  return { id: file.replace(/^\d+-|\.md$/g, ''), ...meta, optional: meta.optional === 'yes', terms: meta.terms ? meta.terms.split('; ') : [], also: meta.also ? meta.also.split('; ') : [], html, scenes, quizzes, inputs, tasks };
 }

@@ -2,6 +2,7 @@ title: A limit from all sides
 stage: Relief and map
 short: Infinitely many roads lead to a point
 terms: limit along a line; discontinuity
+also: limit of a function of two variables; continuity
 book: I, §8.4
 
 On a line one can come to a point only from the left or from the right. On a plane there are infinitely many roads: along any straight line, along an arc, along a spiral. And all of them have to lead to the same height.

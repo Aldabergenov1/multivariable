@@ -2,6 +2,7 @@ title: Peak, pit, saddle
 stage: Peaks and descent
 short: Where the slope becomes level
 terms: critical point; saddle
+also: extrema; local maximum; local minimum; stationary point
 book: I, §8.17
 
 On a level place you can put up a tent, and a ball will not roll away from it. There are few such places on a map: peaks, bottoms of pits and one more kind that curves on a sheet do not have.

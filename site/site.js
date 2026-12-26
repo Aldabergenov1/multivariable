@@ -1,5 +1,5 @@
 // Pages: #  roadmap,  #lesson/<id>  or  #lesson/<id>/<block>  lesson,  #calc  or  #calc/<scene>  calculator,  #index  search and cheat sheet,
-// #progress/<code>  marks from another device.
+// #review  or  #review/<id of the first lesson of a section>  mixed problems,  #progress/<code>  marks from another device.
 // The build puts next to this script: LESSONS: { ru: [{ id, title, stage, short, tasks, terms }], en: […] }, the lesson texts
 // in <script type="text/html">, and katex.
 
@@ -7,6 +7,8 @@ import { TEXT } from './text.js';
 import { createSheet } from './sheet.js';
 import { createGuide } from './guide.js';
 import { createProgress } from './progress.js';
+import { createReview } from './review.js';
+import { REVIEW } from '../course/review.js';
 import { COURSE } from '../course/config.js';
 import * as map from '../course/map.js';
 
@@ -65,7 +67,7 @@ const sheet = createSheet((folded) => {
   if (!folded) loadWaiting();
   sleepOrWake();
 });
-const hidden = () => narrow.matches && sheet.folded && document.body.dataset.page === 'lesson';
+const hidden = () => document.body.dataset.page === 'review' || (narrow.matches && sheet.folded && document.body.dataset.page === 'lesson');
 const sleepOrWake = () => calcReady?.then((calc) => calc.sleep(hidden()));
 
 async function loadWaiting() {
@@ -135,12 +137,14 @@ function showMap() {
   showPicture();
   $('stages').replaceChildren(...[...new Set(list.map((l) => l.stage))].flatMap((stage) => {
     const mine = list.filter((l) => l.stage === stage), n = mine.filter((l) => progress.isDone(l.id)).length;
+    /** What is done in a lesson that is not finished. */
+    const some = (l) => { const solved = progress.solvedIn(l.id).size; return solved && !progress.isDone(l.id) ? el('span', { className: 'part', textContent: `${solved}/${l.tasks}` }) : ''; };
     return [
-      el('h2', {}, stage, n ? el('span', { className: 'part', textContent: t().part(n, mine.length) }) : ''),
+      el('h2', {}, stage, n ? el('span', { className: 'part', textContent: t().part(n, mine.length) }) : '', el('a', { className: 'to-review', href: `#review/${mine[0].id}`, textContent: t().reviewStage })),
       el('ol', {}, ...mine.map((l) => el('li', {},
         el('a', { href: `#lesson/${l.id}`, className: progress.isDone(l.id) ? 'done' : '', onpointerenter: (e) => { if (e.pointerType === 'mouse') choose(list.indexOf(l)); } },
           el('span', { className: 'n', textContent: list.indexOf(l) + 1 }),
-          el('span', {}, el('b', { textContent: l.title }), progress.isDone(l.id) ? el('i', { className: 'tick', title: t().done, textContent: ' ✓' }) : '', l.optional ? el('i', { className: 'optional', textContent: t().optional }) : '', el('small', { textContent: l.short })),
+          el('span', {}, el('b', { textContent: l.title }), progress.isDone(l.id) ? el('i', { className: 'tick', title: t().done, textContent: ' ✓' }) : some(l), l.optional ? el('i', { className: 'optional', textContent: t().optional }) : '', el('small', { textContent: l.short })),
         )))),
     ];
   }));
@@ -204,6 +208,7 @@ function shuffleOptions(node) {
   node.append(...pairs.flat());
 }
 
+/** win({ helped, tries }) is called at every right answer: was the solution opened, and at which attempt it came. */
 const setup = {
   // One choice per attempt: after an answer the options are locked until "Try again" is pressed.
   quiz(node, win) {
@@ -216,14 +221,16 @@ const setup = {
     });
     reset.hidden = true;
     node.append(reset);
+    let tries = 0;
     for (const o of options) {
       o.onclick = () => {
         const right = o.dataset.right === 'true';
+        tries++;
         for (const other of options) other.disabled = true;
         o.classList.add(right ? 'right' : 'wrong');
         o.nextElementSibling.hidden = false;
         reset.hidden = right;
-        if (right) win();
+        if (right) win({ helped: false, tries });
       };
     }
   },
@@ -234,7 +241,8 @@ const setup = {
     field.setAttribute('aria-label', t().answer);
     const result = el('div', { hidden: true });
     result.setAttribute('role', 'status');
-    const reveal = button(t().solution, 'plain', () => { solution.hidden = false; reveal.hidden = true; });
+    let helped = false, tries = 0;
+    const reveal = button(t().solution, 'plain', () => { solution.hidden = false; reveal.hidden = true; helped = true; });
     reveal.hidden = true;
     const form = el('form', {}, field, el('button', { textContent: t().check, className: 'main' }));
     form.onsubmit = async (e) => {
@@ -242,11 +250,12 @@ const setup = {
       const r = (await calculator()).checkAnswer(spec, field.value);
       const readAs = r.shown ? ` ${t().readAs(r.shown)}` : '';
       if (r.status === 'error') { verdict(result, 'wrong', r.say); return; }
+      tries++;
       if (r.status === 'right') {
         verdict(result, 'right', t().right + readAs);
         solution.hidden = false; reveal.hidden = true;
         if (hint) hint.hidden = true;
-        win();
+        win({ helped, tries });
         return;
       }
       verdict(result, 'wrong', t().wrong + readAs + ' ', html(r.say));
@@ -264,10 +273,14 @@ const setup = {
       if (!node.classList.contains('on') || waiting === node) { await showScene(node, true); verdict(result, '', t().open); return; }
       const calc = await calculator(), changed = calc.changedRows(spec.keep), ok = calc.checkScene(spec.checks, spec.keep);
       verdict(result, ok ? 'right' : 'wrong', ok ? t().right : changed.length ? t().keepRows(changed.join(';  ')) : t().notYet);
-      if (ok) win();
+      if (ok) win({ helped: false, tries: 1 });
     })), result);
   },
 };
+
+// ---------- review ----------
+
+const review = createReview({ page: $('review'), el, typeset, button, setup, bank: REVIEW, lessons, t, source: (id) => lessonSource(id), language: () => lang, store, progress });
 
 // ---------- search and cheat sheet ----------
 
@@ -318,17 +331,21 @@ function openLesson(id, block, sameSpot) {
   const mark = button('', 'mark-done', () => { progress.mark(id, !progress.isDone(id)); refresh(); });
 
   function refresh() {
-    const done = progress.solvedIn(id);
-    count.textContent = t().tasks(done.size, lesson.tasks);
+    const done = progress.solvedIn(id), helped = progress.helpedIn(id);
+    count.textContent = t().tasks(done.size, lesson.tasks) + (helped.size ? t().tasksHelped(helped.size) : '');
     mark.textContent = progress.isDone(id) ? t().unmark : t().mark;
-    for (const node of article.querySelectorAll('.task')) node.classList.toggle('solved', done.has(+node.dataset.task));
+    for (const node of article.querySelectorAll('.task')) {
+      const n = +node.dataset.task;
+      node.classList.toggle('solved', done.has(n)); node.classList.toggle('helped', helped.has(n));
+      node.querySelector('.badge').textContent = helped.has(n) ? t().helped : t().solved;
+    }
   }
 
   for (const node of article.querySelectorAll('.task')) {
     const n = +node.dataset.task;
     node.prepend(el('p', { className: 'label' }, t().task(n + 1), el('span', { className: 'badge', textContent: t().solved })));
-    setup[node.dataset.kind](node, () => {
-      progress.solve(id, n);
+    setup[node.dataset.kind](node, ({ helped }) => {
+      progress.solve(id, n, helped);
       refresh();
     });
   }
@@ -351,6 +368,7 @@ function openLesson(id, block, sameSpot) {
   const end = el('div', { className: 'end' }, count);
   if (k > 0) end.append(link(list[k - 1], t().prev));
   end.append(mark, list[k + 1] ? link(list[k + 1], t().next(list[k + 1].title), 'next') : link(null, t().toMap, 'next'));
+  if (list[k + 1]?.stage !== lesson.stage) end.append(el('a', { href: `#review/${list.find((l) => l.stage === lesson.stage).id}`, textContent: `${t().review}: ${lesson.stage}` }));
   if (lesson.book) article.append(el('p', { className: 'book', textContent: t().book(lesson.book) }));
   article.append(end);
   refresh();
@@ -410,18 +428,19 @@ function showLessonTab() {
 async function route(sameSpot) {
   const [page, ...tail] = location.hash.slice(1).split('/'), arg = tail.join('/');
   const id = tail[0], known = page === 'lesson' && lessons().some((l) => l.id === id);
-  const name = known ? 'lesson' : ['calc', 'index'].includes(page) ? page : 'map';
+  const name = known ? 'lesson' : ['calc', 'index', 'review'].includes(page) ? page : 'map';
   document.body.dataset.page = name;
   sleepOrWake();
   if (known) { progress.visit(id); chosen = null; } // back on the map this lesson is the chosen one
   showLessonTab();
   for (const a of document.querySelectorAll('[data-tab]')) if (a.dataset.tab === name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   if (name === 'index') $('find').setAttribute('aria-current', 'page'); else $('find').removeAttribute('aria-current');
-  document.title = name === 'index' ? `${t().guide}: ${t().brand}` : known ? `${lessons().find((l) => l.id === id).title}: ${t().brand}` : name === 'calc' ? `${t().calc}: ${t().brand}` : t().site;
+  document.title = name === 'index' ? `${t().guide}: ${t().brand}` : known ? `${lessons().find((l) => l.id === id).title}: ${t().brand}` : name === 'calc' || name === 'review' ? `${t()[name]}: ${t().brand}` : t().site;
   // When the language changes, stay at the same fraction of the page.
   const spot = sameSpot === true ? window.scrollY / Math.max(1, document.documentElement.scrollHeight) : 0;
   if (name === 'map') { showMap(); if (page === 'progress') takeProgress(arg); }
   else if (name === 'index') showGuide();
+  else if (name === 'review') { review(arg); calculator(); }
   else if (known) {
     const target = openLesson(id, sameSpot === true ? undefined : tail[1], sameSpot === true);
     if (target) {

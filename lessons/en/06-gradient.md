@@ -2,6 +2,7 @@ title: Which way is steepest
 stage: The gradient and motion
 short: An arrow that shows the steepest climb
 terms: level line; steepness
+also: gradient; directional derivative
 book: I, §8.13–8.15
 
 You stand on a slope in a fog and want to get up. The top cannot be seen, only the ground under your feet. Which way should you step for the steepest climb? It turns out that two numbers are enough: how much the land rises to the east and how much to the north.

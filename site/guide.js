@@ -16,9 +16,9 @@ function partsOf(source) {
     return { n, kind, title, tex, node, text: copy.textContent.replace(/\s+/g, ' ').trim() };
   };
   [...root.children].forEach((node, n) => {
-    if (node.tagName === 'H2') { heading = plain(node); parts.push({ ...read(node, heading, 'heading', n), text: '' }); return; }
+    if (node.tagName === 'H2') { heading = plain(node); parts.push({ ...read(node, heading, 'heading', n), html: node.innerHTML, text: '' }); return; }
     const own = node.querySelector(':scope > h3, :scope > summary');
-    parts.push(read(node, own ? plain(own) : heading, own ? node.classList[0] || 'more' : 'text', n));
+    parts.push({ ...read(node, own ? plain(own) : heading, own ? node.classList[0] || 'more' : 'text', n), html: own?.innerHTML });
   });
   return parts;
 }
@@ -31,8 +31,11 @@ const plain = (node) => node.textContent.replace(/\\[a-zA-Z]+|[{}$\\]/g, '').rep
  * Returns show(), called on every visit: the query typed before stays.
  */
 export function createGuide({ page, el, typeset, lessons, source, t }) {
-  const parts = lessons.flatMap((lesson, k) => partsOf(source(lesson.id)).map((p) => ({ ...p, lesson, number: k + 1 })));
-  const link = (part) => `#lesson/${part.lesson.id}/${part.n}`;
+  const parts = lessons.flatMap((lesson, k) => [
+    { kind: 'lesson', title: lesson.title, text: lesson.short, tex: [], also: [...lesson.terms, ...lesson.also].join(' '), lesson, number: k + 1 },
+    ...partsOf(source(lesson.id)).map((p) => ({ ...p, lesson, number: k + 1 })),
+  ]);
+  const link = (part) => (part.kind === 'lesson' ? `#lesson/${part.lesson.id}` : `#lesson/${part.lesson.id}/${part.n}`);
   const field = el('input', { type: 'search', autocomplete: 'off', spellcheck: false, placeholder: t.searchFor });
   field.setAttribute('aria-label', t.search);
   const results = el('div', { className: 'found' });
@@ -58,8 +61,8 @@ export function createGuide({ page, el, typeset, lessons, source, t }) {
     const query = field.value.trim(), found = query ? find(query, parts) : [];
     rest.hidden = Boolean(query);
     results.replaceChildren(...found.slice(0, 30).map((part) => el('a', { href: link(part) },
-      el('span', { className: 'where', textContent: `${t.lesson(part.number)}. ${part.lesson.title}` }),
-      el('b', { textContent: part.title || part.lesson.title }),
+      el('span', { className: 'where', textContent: part.kind === 'lesson' ? t.lesson(part.number) : `${t.lesson(part.number)}. ${part.lesson.title}` }),
+      part.html ? typeset(el('b', { innerHTML: part.html })) : el('b', { textContent: part.title || part.lesson.title }),
       part.text ? snippet(part, query) : '')));
     if (query && !found.length) results.append(el('p', { textContent: t.nothing }));
     if (found.length > 30) results.append(el('p', { textContent: t.more(found.length - 30) }));
@@ -85,7 +88,7 @@ export function createGuide({ page, el, typeset, lessons, source, t }) {
   function termList() {
     const entries = parts.filter((p) => p.kind === 'def').map((p) => [p.title, p]);
     for (const lesson of lessons) for (const term of lesson.terms) {
-      const target = find(term, parts.filter((p) => p.lesson === lesson && p.kind !== 'heading'))[0];
+      const target = find(term, parts.filter((p) => p.lesson === lesson && !['heading', 'lesson'].includes(p.kind)))[0];
       if (target) entries.push([term, target]);
     }
     const name = ([term]) => term[0].toUpperCase() + term.slice(1);

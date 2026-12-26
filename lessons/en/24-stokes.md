@@ -2,6 +2,7 @@ title: Stokes and the whole picture
 stage: Flows
 short: The edge knows everything that is inside
 terms: curl in space; edge of a surface
+also: Stokes theorem
 book: II, §3.7, 3.9
 
 Dip a wire ring into soap water and blow. The film bulges into a bubble, and the ring stays the same. There is a number that does not change here, and it depends only on the ring.

@@ -9,7 +9,7 @@ const root = new URL('./', import.meta.url), read = (path) => readFileSync(new U
 const closeSafe = (text) => text.replaceAll('</script', '<\\/script');
 
 const course = readCourse();
-const list = Object.fromEntries(Object.entries(course).map(([lang, all]) => [lang, all.map(({ id, title, stage, short, tasks, book, terms, optional }) => ({ id, title, stage, short, tasks, book, terms, optional }))]));
+const list = Object.fromEntries(Object.entries(course).map(([lang, all]) => [lang, all.map(({ id, title, stage, short, tasks, book, terms, also, optional }) => ({ id, title, stage, short, tasks, book, terms, also, optional }))]));
 const texts = Object.entries(course).flatMap(([lang, all]) => all.map((l) => `<script type="text/html" data-lang="${lang}" data-id="${l.id}">${closeSafe(l.html)}</script>`)).join('\n');
 
 const unused = /KaTeX_(Caligraphic|Fraktur|SansSerif|Script|Typewriter)/; // and of the other fonts only woff2

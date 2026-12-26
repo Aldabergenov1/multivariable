@@ -1,7 +1,7 @@
 // What the reader has done: finished lessons, solved problems, the last lesson and the place in each of them.
 // Everything lives in the storage of this browser; a link carries it to another one.
 
-const KEYS = { done: 'done', solved: 'solved', last: 'last', places: 'places' };
+const KEYS = { done: 'done', solved: 'solved', helped: 'helped', last: 'last', places: 'places' };
 
 const pack = (value) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(value)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unpack = (code) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(code.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))));
@@ -16,20 +16,28 @@ export function createProgress(store, lessons) {
   const object = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
   const done = () => new Set(list(store.json(KEYS.done, [])).filter((id) => known.has(id)));
   const solved = () => object(store.json(KEYS.solved, {}));
+  const helped = () => object(store.json(KEYS.helped, {})); // solved with the solution open: a part of the solved ones
   const places = () => object(store.json(KEYS.places, {}));
   const save = (key, value) => store.set(key, JSON.stringify(value));
   const last = () => { const id = store.get(KEYS.last, ''); return known.has(id) ? id : null; };
-  const solvedIn = (id) => new Set(list(solved()[id]).filter((n) => Number.isInteger(n) && n >= 0 && n < known.get(id).tasks));
+  const numbers = (all, id) => new Set(list(all[id]).filter((n) => Number.isInteger(n) && n >= 0 && n < known.get(id).tasks));
+  const solvedIn = (id) => numbers(solved(), id);
+  const helpedIn = (id) => { const mine = solvedIn(id); return new Set([...numbers(helped(), id)].filter((n) => mine.has(n))); };
 
   const self = {
     isDone: (id) => done().has(id),
     mark(id, on) { const all = done(); if (on) all.add(id); else all.delete(id); save(KEYS.done, [...all]); },
     /** Numbers of the solved problems of a lesson. */
     solvedIn,
-    /** Remembers a solved problem; a lesson with all problems solved becomes finished. */
-    solve(id, n) {
-      const mine = solvedIn(id).add(n);
+    /** Those of them that were solved after a look at the solution. */
+    helpedIn,
+    /** Remembers a solved problem; a lesson with all problems solved becomes finished. A solution of one's own takes the mark of help away, not the other way round. */
+    solve(id, n, withHelp = false) {
+      const mine = solvedIn(id), aided = helpedIn(id);
+      if (withHelp && !mine.has(n)) aided.add(n); else if (!withHelp) aided.delete(n);
+      mine.add(n);
       save(KEYS.solved, { ...solved(), [id]: [...mine] });
+      save(KEYS.helped, { ...helped(), [id]: [...aided] });
       if (mine.size === known.get(id).tasks) self.mark(id, true);
     },
     /** The lesson opened last, or null. */
@@ -57,9 +65,8 @@ export function createProgress(store, lessons) {
 
     /** Code for a link: marks, problems as bit masks, the last lesson. Places are left out, they depend on nothing important. */
     code() {
-      const masks = {};
-      for (const { id } of lessons) { const mask = [...solvedIn(id)].reduce((m, n) => m | (1 << n), 0); if (mask) masks[id] = mask; }
-      return pack({ d: [...done()], s: masks, l: last() });
+      const masks = (numbersIn) => Object.fromEntries(lessons.map(({ id }) => [id, [...numbersIn(id)].reduce((m, n) => m | (1 << n), 0)]).filter(([, mask]) => mask));
+      return pack({ d: [...done()], s: masks(solvedIn), h: masks(helpedIn), l: last() });
     },
     /**
      * Reads a code from a link. Returns null if it is damaged, otherwise { lessons, tasks, apply() }: how much new it brings.
@@ -69,17 +76,17 @@ export function createProgress(store, lessons) {
       let data;
       try { data = object(unpack(code)); } catch { return null; }
       if (!Array.isArray(data.d) || typeof data.s !== 'object') return null;
-      const marks = data.d.filter((id) => known.has(id) && !self.isDone(id)), tasks = [];
+      const aided = object(data.h), marks = data.d.filter((id) => known.has(id) && !self.isDone(id)), tasks = [];
       for (const [id, mask] of Object.entries(object(data.s))) {
         if (!known.has(id) || !Number.isInteger(mask)) continue;
         const mine = solvedIn(id);
-        for (let n = 0; n < known.get(id).tasks; n++) if (mask & (1 << n) && !mine.has(n)) tasks.push([id, n]);
+        for (let n = 0; n < known.get(id).tasks; n++) if (mask & (1 << n) && !mine.has(n)) tasks.push([id, n, Boolean(aided[id] & (1 << n))]);
       }
       return {
         lessons: new Set(marks).size, tasks: tasks.length,
         apply() {
           for (const id of marks) self.mark(id, true);
-          for (const [id, n] of tasks) self.solve(id, n);
+          for (const [id, n, withHelp] of tasks) self.solve(id, n, withHelp);
           if (known.has(data.l)) self.visit(data.l);
         },
       };

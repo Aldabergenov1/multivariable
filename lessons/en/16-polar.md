@@ -2,6 +2,7 @@ title: Polar coordinates
 stage: Multiple integrals
 short: Cells in a fan and an extra factor ρ
 terms: Gaussian integral; element of area
+also: polar substitution; Gaussian integral
 book: II, §2.5
 
 The function $e^{-x^2}$ cannot be integrated in elementary functions, but the area under its whole graph is known exactly: $\sqrt\pi$. It was obtained through a volume, and the cells were round.

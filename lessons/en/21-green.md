@@ -2,6 +2,7 @@ title: Green's formula
 stage: Flows
 short: Little whirls inside, the way around outside
 terms: curl on the plane; circulation
+also: Green theorem; circulation
 book: II, §3.3
 
 There is an instrument called a planimeter: you trace the border of a plot on a map with a pin, and a little wheel shows its area. The instrument does not look inside the plot. How can the edge know how much there is inside?

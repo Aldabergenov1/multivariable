@@ -2,6 +2,7 @@ title: Change of variables
 stage: Multiple integrals
 short: Straighten the region and pay with the Jacobian
 terms: change of variables in an integral; stretching of area
+also: Jacobian of a substitution; area of an ellipse
 book: II, §2.6
 
 Polar coordinates are a special case. Any map that turns a simple region into a complicated one will do for a change of variables if we know how many times it stretches every cell.

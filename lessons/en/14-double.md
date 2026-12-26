@@ -2,6 +2,7 @@ title: Volume by columns
 stage: Multiple integrals
 short: The double integral as a sum over the cells of a map
 terms: double integral; mean value of a function
+also: double integral; volume
 book: II, §2.1
 
 How much water is there in a lake? The depth is measured from a boat at the nodes of a grid, each depth is multiplied by the area of a cell, and all this is added. The finer the grid, the more exact the answer. This is how the double integral is defined.

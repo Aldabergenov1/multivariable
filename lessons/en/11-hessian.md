@@ -2,6 +2,7 @@ title: The Hessian
 stage: Peaks and descent
 short: Four numbers that recognize a saddle
 terms: matrix of second derivatives; Taylor's formula
+also: second derivative test; classification of critical points
 book: I, §8.12, 8.16–8.17
 
 At a critical point the gradient is zero and will say nothing more. To tell a bottom from a saddle, we need to know how the land bends, and in all directions at once.
@@ -51,6 +52,22 @@ The first one has a bottom, the second one a saddle: it goes down along the $y$ 
 **Step 2.** At $(0,0)$: $D=-1<0$. At $(1,1)$: $D=1>0$ and $f_{xx}=2>0$.
 
 **Answer:** $\boxed{(0,0)\text{ is a saddle},\quad(1,1)\text{ is a bottom}}$
+:::
+
+At an exam the points are usually not given, they are found from $\nabla f=0$. The whole problem looks like this.
+
+::: example Example: find and classify
+**Given.** $f=x^3+y^3-3xy$. Find all the extrema.
+
+**Step 1.** $f_x=3x^2-3y=0$ and $f_y=3y^2-3x=0$, that is $y=x^2$ and $x=y^2$.
+
+**Step 2.** Put one into the other: $x=x^4$, or $x(x^3-1)=0$. So $x=0$ or $x=1$, the points are $(0,0)$ and $(1,1)$.
+
+**Step 3.** $f_{xx}=6x$, $\ f_{yy}=6y$, $\ f_{xy}=-3$, so $D=36xy-9$.
+
+**Step 4.** At $(0,0)$: $D=-9<0$, a saddle. At $(1,1)$: $D=27>0$ and $f_{xx}=6>0$, a bottom.
+
+**Answer:** $\boxed{\text{the minimum is }f(1,1)=-1,\ \text{there are no maxima}}$
 :::
 
 ## More exact than a plane
@@ -106,4 +123,20 @@ One can also multiply $1+x+\frac{x^2}2$ by $1-\frac{y^2}2$ and keep the second d
 
 ::: do A trough
 Choose $b$ for which the bowl turns into a trough: the level lines become parallel lines. In which direction can you go along the bottom of the trough without changing the height?
+:::
+
+::: input Find the point of the local minimum of $x^3+y^3-6xy$.
+wrong: The point is critical, but $D=-36<0$ there, it is a saddle.
+wrong: Check the equation $x^2=2y$: plus on the left, minus on the right.
+hint: $x^2=2y$ and $y^2=2x$.
+
+$x^4=8x$ gives $x=0$ and $x=2$. At the point $(2,2)$: $D=36\cdot4-36>0$ and $f_{xx}=12>0$.
+:::
+
+::: input Find the saddle of $x^3-3x+y^2-4y$.
+wrong: There $D=12>0$ and $f_{xx}=6>0$, it is a bottom.
+wrong: Check the equation $2y-4=0$.
+hint: $3x^2-3=0$ and $2y-4=0$. Then $D=6x\cdot2$.
+
+The critical points are $(\pm1,2)$. $D=12x$ is negative for $x=-1$.
 :::
