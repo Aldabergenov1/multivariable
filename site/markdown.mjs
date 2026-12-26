@@ -20,7 +20,10 @@
 // The header may have a line "also: a; b": other names of the same things, only for the search. They need not occur in the text.
 //
 // An English lesson does not repeat scenes and answers: it takes them from the Russian one in order (parameter base).
+// The name of another course in quotation marks, «Базис» or “Basis”, becomes a link to it, see author.js.
 import { createRequire } from 'node:module';
+import { COURSES, urlOf } from './author.js';
+import { COURSE } from '../course/config.js';
 const katex = createRequire(import.meta.url)('../vendor/katex/katex.min.cjs');
 
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -34,6 +37,7 @@ function render(text, where) {
     return `\u0001${math.length - 1}\u0002`;
   };
   const inline = (s) => escape(s)
+    .replace(/([«“])([\p{L}]+)([»”])/gu, (all, open, name, close) => { const to = COURSES.find((c) => c.names.test(name) && c.folder !== COURSE.folder); return to ? `${open}<a href="${urlOf(to.folder)}">${name}</a>${close}` : all; })
     .replace(/`([^`]+)`/g, '<code>$1</code>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*\s][^*]*)\*/g, '<em>$1</em>');

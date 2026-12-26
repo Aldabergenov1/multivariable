@@ -44,15 +44,37 @@ export function drawMap(props) {
   return `<svg class="${props.phone ? 'small' : ''}" viewBox="0 0 ${width} ${tall}" role="group" aria-label="${props.t.mapLabel}"><path class="way under" d="${way}"/><path class="way" d="${way}"/><g class="gradient"><path class="stem"/><path/></g>${nodes(props, points, size)}</svg>`;
 }
 
-const reliefs = new Map(); // a painted land for each size and theme: painting takes a noticeable moment
+/**
+ * Heights in the nodes of a grid w by h over the whole land, (w + 1) numbers in a row. The same as height(), but hills and ripples are products
+ * of a function of x and a function of y, so exponents and sines are taken only along the sides.
+ */
+export function heights(w, h) {
+  const row = w + 1, field = new Float32Array(row * (h + 1)).fill(0.24), xs = Array.from({ length: w + 1 }, (_, i) => (i * LAND) / w), ys = Array.from({ length: h + 1 }, (_, j) => (j * LAND) / h);
+  const { sin, cos, exp } = Math, add = (fx, fy, size) => {
+    const across = Float64Array.from(xs, fx);
+    for (let j = 0; j <= h; j++) { const k = size * fy(ys[j]); for (let i = 0, o = j * row; i <= w; i++, o++) field[o] += k * across[i]; }
+  };
+  add((x) => sin(x / 31), (y) => cos(y / 47), 0.016); add((x) => cos(x / 31), (y) => sin(y / 47), 0.016);
+  add((x) => cos(x / 43), (y) => sin(y / 25), 0.012); add((x) => sin(x / 43), (y) => cos(y / 25), -0.012);
+  for (const [a, b, c, d, size] of HILLS) add((x) => exp(-(((x - a) / c) ** 2)), (y) => exp(-(((y - b) / d) ** 2)), size);
+  return field;
+}
+
+const reliefs = new Map(), fields = new Map(); // a painted land for each size and theme, and its heights, common for both themes
 
 /** The land as a canvas: colors by height, light from the upper left corner, level lines, every fifth of them bold. */
 function relief(width, tall, dark) {
   const key = `${width} ${dark}`;
   if (reliefs.has(key)) return reliefs.get(key);
-  const Q = 2, w = width * Q, h = tall * Q, canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }), ctx = canvas.getContext('2d'), image = ctx.createImageData(w, h);
-  const sx = LAND / w, sy = LAND / h, row = w + 1, field = new Float32Array(row * (h + 1)), colors = COLORS[dark ? 'dark' : 'light'];
-  for (let j = 0; j <= h; j++) for (let i = 0; i <= w; i++) field[j * row + i] = height(i * sx, j * sy);
+  const Q = 2, w = width * Q, h = tall * Q, canvas = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  canvas.setAttribute('aria-hidden', 'true');
+  reliefs.set(key, canvas);
+  setTimeout(() => paint(canvas, w, h, dark)); // the page is shown first
+  return canvas;
+}
+function paint(canvas, w, h, dark) {
+  if (!fields.has(w)) fields.set(w, heights(w, h));
+  const ctx = canvas.getContext('2d'), image = ctx.createImageData(w, h), sx = LAND / w, sy = LAND / h, row = w + 1, field = fields.get(w), colors = COLORS[dark ? 'dark' : 'light'];
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const o = j * row + i, z = field[o], dx = field[o + 1] - z, dy = field[o + row] - z, water = z < WATER, level = z / GAP, line = Math.round(level), bold = line % 5 === 0;
     const band = water ? 0 : clamp(0.14 + 0.74 * (Math.floor(level) * GAP - WATER), 0, 0.999) * (colors.length - 1), n = Math.floor(band);
@@ -62,9 +84,6 @@ function relief(width, tall, dark) {
     image.data[p + 3] = 255;
   }
   ctx.putImageData(image, 0, 0);
-  canvas.setAttribute('aria-hidden', 'true');
-  reliefs.set(key, canvas);
-  return canvas;
 }
 
 /** Makes the map answer to the hand, see showPicture in site/site.js. The arrow of the gradient stands under the pointer or at the chosen lesson. */

@@ -8,7 +8,7 @@ import { isMap, jacobian } from '../calculator/subjects/surfaces/warp.js';
 import { cross } from '../calculator/subjects/surfaces/vector.js';
 import { camera, paintSurface } from '../calculator/subjects/surfaces/surface.js';
 import { EXAMPLES } from '../calculator/subjects/surfaces/examples.js';
-import { drawMap, layout } from '../course/map.js';
+import { drawMap, height, heights, layout } from '../course/map.js';
 import { close, last, scene, testScene } from './engine.mjs';
 
 const HILL = 'f(x, y) = 3 - x^2/4 - y^2/2', hill = (x, y) => 3 - x * x / 4 - y * y / 2, value = (...rows) => last(...rows).value;
@@ -149,4 +149,10 @@ test('marks of the map do not touch each other and fit into the picture', () => 
     const lessons = Array.from({ length: n }, (_, k) => ({ id: `l${k}`, title: 'x', stage: 's' }));
     assert.ok(!/NaN|undefined/.test(drawMap({ lessons, isDone: () => false, here: null, t: { lesson: String, mapLabel: '' } })));
   }
+});
+
+test('the map: heights of a whole grid are the same as one by one', () => {
+  const w = 62, h = 60, field = heights(w, h);
+  assert.equal(field.length, (w + 1) * (h + 1));
+  for (const [i, j] of [[0, 0], [62, 60], [17, 44], [40, 3], [5, 59]]) assert.ok(Math.abs(field[j * (w + 1) + i] - height((i * 620) / w, (j * 620) / h)) < 1e-6, `${i}, ${j}`);
 });

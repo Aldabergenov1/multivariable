@@ -6,6 +6,8 @@ import { createRequire } from 'node:module';
 import { readCourse } from '../site/course.mjs';
 import { find, placeOf } from '../site/search.js';
 import { createProgress } from '../site/progress.js';
+import { parseLesson } from '../site/markdown.mjs';
+import { AUTHOR, COURSES, contactOf, urlOf } from '../site/author.js';
 import { COURSE } from '../course/config.js';
 import { drawMap } from '../course/map.js';
 import { TEXT } from '../site/text.js';
@@ -171,6 +173,14 @@ test('progress: where to continue, a link to another device', () => {
   for (const l of lessons) p.mark(l.id, true);
   assert.equal(p.next().kind, 'repeat');
   assert.equal(createProgress(memory({ done: '7', solved: '[1]', places: 'x' }), lessons).empty, true);
+});
+
+test('author, contact and links between the courses', () => {
+  const others = COURSES.filter((c) => c.folder !== COURSE.folder);
+  assert.ok(others.length && others.every((c) => c.ru.length === 2 && c.en.length === 2 && urlOf(c.folder).endsWith(`/${c.folder}/`)));
+  assert.match(contactOf(COURSE.folder), /^https:\/\//); assert.match(AUTHOR.github, /^https:\/\//);
+  const { html } = parseLesson(`title: t\n\nСм. «Контур», «${COURSE.ru.brand}» и «матрицу».`, '01-t.md');
+  assert.ok(html.includes('«<a href="https://aldabergenov1.github.io/complex-desmos/">Контур</a>»') && html.includes(`«${COURSE.ru.brand}»`) && html.includes('«матрицу»'), html);
 });
 
 test('the map has a link to every lesson, the config has both languages', () => {

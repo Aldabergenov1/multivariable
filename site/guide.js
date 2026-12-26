@@ -104,6 +104,8 @@ export function createGuide({ page, el, typeset, lessons, source, t }) {
 
   return () => {
     search();
-    if (matchMedia('(pointer: fine)').matches) field.focus({ preventScroll: true });
+    const start = matchMedia('(pointer: fine)').matches ? field : page.querySelector('h1'); // on a phone a focused field would open the keyboard
+    if (start !== field) start.tabIndex = -1;
+    start.focus({ preventScroll: true });
   };
 }

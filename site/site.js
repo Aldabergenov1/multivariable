@@ -9,6 +9,7 @@ import { createGuide } from './guide.js';
 import { createProgress } from './progress.js';
 import { createReview } from './review.js';
 import { REVIEW } from '../course/review.js';
+import { AUTHOR, COURSES, contactOf, urlOf } from './author.js';
 import { COURSE } from '../course/config.js';
 import * as map from '../course/map.js';
 
@@ -53,7 +54,7 @@ function calculator() {
       engine.lang(lang); engine.theme(theme);
       resolve(engine);
     };
-    frame.srcdoc = $('calc-source').textContent.replaceAll('<\\/script', '</script');
+    frame.srcdoc = $('calc-source').textContent.replaceAll('<\\/script', '</script').replace('/*FONTS*/', () => $('fonts').textContent); // the same font, sent once
     $('calc').append(frame);
   });
   return calcReady;
@@ -152,6 +153,16 @@ function showMap() {
   $('go').href = `#lesson/${id}`;
   $('go').textContent = kind === 'start' ? `${t().start}: ${list[k].title}` : `${t()[kind]}: ${k + 1}. ${list[k].title}`;
   if (!offer) showMove();
+  showAbout();
+}
+
+const away = (href, textContent) => el('a', { href, textContent, target: '_blank', rel: 'noopener' });
+function showAbout() {
+  $('about').replaceChildren(
+    el('p', {}, `${t().others}:`),
+    el('ul', {}, ...COURSES.filter((c) => c.folder !== COURSE.folder).map((c) => el('li', {}, el('a', { href: urlOf(c.folder), textContent: c[lang][0] }), `, ${c[lang][1]}`))),
+    el('p', {}, `${t().by}: `, away(AUTHOR.github, AUTHOR.name[lang]), `. ${t().helpWith} `, away(contactOf(COURSE.folder), t().write), '.'),
+  );
 }
 
 // ---------- progress in a link ----------
@@ -208,27 +219,38 @@ function shuffleOptions(node) {
   node.append(...pairs.flat());
 }
 
+/** Text of a node for a screen reader: of the two copies of a formula made by katex only MathML is meant for it. */
+function spokenText(node) {
+  const copy = node.cloneNode(true);
+  for (const extra of copy.querySelectorAll('.katex-html, annotation')) extra.remove();
+  return copy.textContent.replace(/\s+/g, ' ').trim();
+}
+
 /** win({ helped, tries }) is called at every right answer: was the solution opened, and at which attempt it came. */
 const setup = {
   // One choice per attempt: after an answer the options are locked until "Try again" is pressed.
   quiz(node, win) {
     shuffleOptions(node);
-    const options = [...node.querySelectorAll('.option')];
+    const options = [...node.querySelectorAll('.option')], spoken = el('p', { className: 'spoken' }), lock = (o, on) => o.setAttribute('aria-disabled', on); // a disabled button would lose the focus
+    spoken.setAttribute('role', 'status');
     const reset = button(t().again, 'plain', () => {
-      for (const o of options) { o.disabled = false; o.classList.remove('right', 'wrong'); o.nextElementSibling.hidden = true; }
+      for (const o of options) { lock(o, false); o.classList.remove('right', 'wrong'); o.nextElementSibling.hidden = true; }
+      spoken.textContent = '';
       reset.hidden = true;
       options[0].focus();
     });
     reset.hidden = true;
-    node.append(reset);
+    node.append(reset, spoken);
     let tries = 0;
     for (const o of options) {
       o.onclick = () => {
+        if (o.getAttribute('aria-disabled') === 'true') return;
         const right = o.dataset.right === 'true';
         tries++;
-        for (const other of options) other.disabled = true;
+        for (const other of options) lock(other, true);
         o.classList.add(right ? 'right' : 'wrong');
         o.nextElementSibling.hidden = false;
+        spoken.textContent = `${right ? t().right : t().wrong} ${spokenText(o.nextElementSibling)}`;
         reset.hidden = right;
         if (right) win({ helped: false, tries });
       };
@@ -369,6 +391,7 @@ function openLesson(id, block, sameSpot) {
   if (k > 0) end.append(link(list[k - 1], t().prev));
   end.append(mark, list[k + 1] ? link(list[k + 1], t().next(list[k + 1].title), 'next') : link(null, t().toMap, 'next'));
   if (list[k + 1]?.stage !== lesson.stage) end.append(el('a', { href: `#review/${list.find((l) => l.stage === lesson.stage).id}`, textContent: `${t().review}: ${lesson.stage}` }));
+  end.append(el('p', { className: 'ask' }, `${t().unclear} `, away(contactOf(COURSE.folder), t().ask), '.'));
   if (lesson.book) article.append(el('p', { className: 'book', textContent: t().book(lesson.book) }));
   article.append(end);
   refresh();
@@ -425,7 +448,19 @@ function showLessonTab() {
   $('tab-lesson').textContent = t().lesson(n + 1);
 }
 
+/** After a move to another page the focus goes to its heading: a screen reader reads it, and Tab goes on from there, not from the link that is gone. */
+function focusOn(node) {
+  if (!node) return;
+  node.tabIndex = -1;
+  node.focus({ preventScroll: true });
+}
+const heading = () => document.querySelector(`#${{ lesson: 'text' }[document.body.dataset.page] || document.body.dataset.page} h1`);
+$('skip').onclick = () => { const node = heading(); if (!node) { document.querySelector('#calc iframe')?.focus(); return; } focusOn(node); node.scrollIntoView({ block: 'center' }); };
+
+let opened = false; // the first page keeps the focus where the browser has put it
 async function route(sameSpot) {
+  const moved = opened && sameSpot !== true;
+  opened = true;
   const [page, ...tail] = location.hash.slice(1).split('/'), arg = tail.join('/');
   const id = tail[0], known = page === 'lesson' && lessons().some((l) => l.id === id);
   const name = known ? 'lesson' : ['calc', 'index', 'review'].includes(page) ? page : 'map';
@@ -448,10 +483,12 @@ async function route(sameSpot) {
       if (tail[1]) target.classList.add('target');
       const note = target.previousElementSibling;
       stopAt(note?.className === 'left' ? note : target);
+      if (moved) focusOn(tail[1] ? target : heading());
       return;
     }
   }
-  else if (sameSpot !== true) { const calc = await calculator(); if (document.body.dataset.page === 'calc') calc.calculator(arg); }
+  if (moved && name !== 'index') focusOn(heading()); // the search page has a field for it
+  if (name === 'calc' && sameSpot !== true) { const calc = await calculator(); if (document.body.dataset.page === 'calc') calc.calculator(arg); }
   window.scrollTo({ top: spot * document.documentElement.scrollHeight, behavior: 'instant' });
 }
 window.addEventListener('hashchange', () => route(false));

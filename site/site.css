@@ -14,6 +14,9 @@ body { margin: 0; font: 19px/1.55 var(--math); color: var(--ink); background: va
 a { color: inherit; }
 button { font: inherit; color: inherit; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[tabindex="-1"]:focus-visible { outline: none; } /* the focus was brought there after a move to another page */
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* only for a screen reader */
+#skip { position: fixed; top: 8px; left: 8px; z-index: 9; background: var(--ink); color: var(--bg); border: 0; border-radius: 8px; padding: 8px 16px; } #skip:not(:focus) { transform: translateY(-80px); }
 
 .bar { position: sticky; top: 0; z-index: 5; height: var(--bar); display: flex; align-items: stretch; gap: 26px; padding: 0 22px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .brand { font: italic 24px/var(--bar) var(--math); text-decoration: none; }
@@ -22,8 +25,8 @@ nav a { text-decoration: none; line-height: var(--bar); padding: 0 12px; font-si
 nav a:hover { color: var(--ink); }
 nav a[aria-current] { color: var(--ink); box-shadow: inset 0 -3px var(--accent); }
 
-#map, #text, #calc, #index, #review { display: none; }
-[data-page=map] #map { display: grid; }
+#map, #about, #text, #calc, #index, #review { display: none; }
+[data-page=map] #map { display: grid; } [data-page=map] #about { display: block; }
 [data-page=index] #index, [data-page=review] #review { display: block; }
 [data-page=review] #calc { display: block; position: fixed; inset: var(--bar) 100vw 0 -100vw; visibility: hidden; } /* checks the answers from behind the left edge: phones may still paint a hidden frame */
 [data-page=lesson] #text, [data-page=lesson] #calc, [data-page=calc] #calc { display: block; }
@@ -82,6 +85,9 @@ table { border-collapse: collapse; font-size: 18px; } th, td { text-align: left;
 .reply { margin-top: 10px; padding-left: 14px; border-left: 3px solid var(--accent); }
 .book { margin: 34px 0 0; color: var(--soft); font-size: 17px; }
 
+#about { max-width: 1240px; margin: -40px auto 0; padding: 22px 28px 40px; border-top: 1px solid var(--line); color: var(--soft); font-size: 17px; } #about p { margin: 0 0 10px; } #about a:hover, .ask a:hover { color: var(--ink); }
+#about ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 0 0 18px; padding: 0; } .ask { flex-basis: 100%; margin: 0; color: var(--soft); font-size: 17px; }
+
 /* Search and cheat sheet */
 #index { max-width: 860px; margin: 0 auto; padding: 40px 28px 80px; }
 #index input { width: 100%; font: 21px var(--math); color: var(--ink); background: var(--bg); border: 1px solid var(--soft); border-radius: 8px; padding: 10px 14px; }
@@ -110,8 +116,8 @@ table { border-collapse: collapse; font-size: 18px; } th, td { text-align: left;
 .task.solved .badge { display: inline; } .task.helped .badge { color: var(--soft); }
 .task h3 { font-weight: 400; font-size: 19px; line-height: 1.55; margin-bottom: 10px; }
 .option { display: block; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 9px 15px; margin: 7px 0 0; min-height: 46px; }
-.option:enabled:hover { background: var(--wash); }
-.option:disabled { cursor: default; color: var(--soft); }
+.option:not([aria-disabled=true]):hover { background: var(--wash); }
+.option[aria-disabled=true] { cursor: default; color: var(--soft); }
 .option.right { border-color: var(--good); box-shadow: inset 4px 0 var(--good); color: var(--ink); }
 .option.wrong { border-color: var(--bad); box-shadow: inset 4px 0 var(--bad); color: var(--ink); }
 form { display: flex; gap: 8px; }

@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <title><!--TITLE--></title>
+<!--META-->
 <link rel="icon" href="data:image/svg+xml,<!--ICON-->">
+<style id="fonts">/*FONTS*/</style>
 <style>/*STYLE*/</style>
 </head>
 <body data-page="map">
+<button type="button" id="skip" data-text="skipTo"></button>
 <header class="bar">
   <a class="brand" href="#" data-text="brand"></a>
   <nav>
@@ -33,10 +36,11 @@
   <div class="map-side"><div id="map-picture"></div><p id="map-title" aria-hidden="true"></p><p id="map-note" aria-hidden="true"></p><a class="go" id="map-open" data-text="openLesson"></a></div>
   <div class="stages" id="stages"></div>
 </main>
+<footer id="about"></footer>
 
 <main id="index"></main>
 <main id="review"></main>
-<div id="text"></div>
+<main id="text"></main>
 <div id="calc">
   <div class="sheet" id="sheet">
     <button type="button" id="sheet-toggle" aria-controls="calc"><i></i><span id="sheet-title"></span></button>
