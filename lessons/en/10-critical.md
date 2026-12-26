@@ -19,7 +19,7 @@ There is a local maximum at a point $p$ if $f(q)\le f(p)$ for all $q$ near $p$. 
 ::: def Necessary condition for an extremum
 If $p$ is a point of a local maximum or minimum inside the domain and $f$ is differentiable there, then
 $$\nabla f(p)=0.$$
-A point where $\nabla f=0$ is called a critical point.
+A point where $\nabla f=0$ is called a critical point. Points where $f$ is not differentiable are checked separately.
 :::
 
 There is almost nothing to prove. If the gradient is not zero, a step along it goes up, and a step against it goes down. So this is neither a peak nor a bottom.
@@ -100,7 +100,7 @@ hint: Inside there is only a bottom, so the greatest is on the boundary. Put in 
 On the boundary $f=4+y^2$, the greatest at $y=\pm2$.
 :::
 
-::: quiz On a map a level line crosses itself. What is at the crossing point?
+::: quiz On a map a level line crosses itself, and in the four sectors around the height is greater and smaller in turn. What is at the crossing point?
 - [ ] A peak :: Around a peak the lines are closed.
 - [x] A saddle :: Four sectors: two are higher, two are lower. The gradient at such a point is zero, otherwise the level line would be smooth.
 - [ ] A cliff :: At a cliff lines of different levels meet, and here there is one level.

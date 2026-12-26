@@ -20,7 +20,10 @@ $$\nabla f(p)=\lambda\,\nabla g(p).$$
 The equality $g(x,y)=c$ is the constraint, the number $\lambda$ is the Lagrange multiplier.
 :::
 
-Together with $g(x,y)=c$ these are three equations for three unknowns: $x$, $y$ and $\lambda$. The condition is necessary. It remains to compare the heights of the points found.
+Together with $g(x,y)=c$ these are three equations for three unknowns: $x$, $y$ and $\lambda$. The condition is necessary: it finds the candidates but does not promise that a greatest value exists at all.
+
+- If the line $g=c$ is closed and bounded, like a circle, and $f$ is continuous, the greatest and the least values on it exist. Compare the heights at all the points found and at those where $\nabla g=0$.
+- If the line goes to infinity, first check what happens to the height far away. For $x+y$ on the hyperbola $xy=1$ the condition gives the points $(1,1)$ and $(-1,-1)$ with the heights $2$ and $-2$, but there is no greatest value: for a small $x>0$ the sum $x+\frac1x$ is as large as you like.
 
 ::: more Derivation from the chain rule
 Let $r(t)$ be a motion along the road with a nonzero velocity that passes through $p$ at $t_0$. The height $f(r(t))$ has an extremum at $t_0$, so by lesson {{chain}} $\nabla f\cdot r'=0$. And $g(r(t))=c$ is constant, so $\nabla g\cdot r'=0$. In the plane both vectors are perpendicular to the same $r'$, so they are parallel. Such a motion exists thanks to $\nabla g\ne0$ and the implicit function theorem.
@@ -65,7 +68,7 @@ wrong: That is $x$ and $y$ at the maximum. Their product is needed.
 wrong: The sum is $10$, not each of the factors.
 hint: The Lagrange condition gives $y=\lambda$, $x=\lambda$.
 
-$x=y=5$: of all rectangles with a given perimeter the square is the largest.
+$x=y=5$: of all rectangles with a given perimeter the square is the largest. The line is infinite, so let us check that nothing is greater: $xy=25-(x-5)^2\le25$.
 :::
 
 ::: input Find the greatest value of $3x+4y$ on the circle $x^2+y^2=1$.

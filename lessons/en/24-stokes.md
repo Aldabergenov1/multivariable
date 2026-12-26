@@ -19,7 +19,7 @@ It is directed along the axis around which a little wheel turns the fastest. The
 Formally this is $\nabla\times F$, the vector product of the “vector” $\left(\frac{\partial}{\partial x},\frac{\partial}{\partial y},\frac{\partial}{\partial z}\right)$ and $F$.
 
 ::: def Stokes' formula
-$S$ is a piecewise smooth two-sided surface with the edge $\partial S$. The edge of the surface is passed so that for somebody who stands along the normal the surface is on the left. Then
+$S$ is a piecewise smooth two-sided surface with the edge $\partial S$. The edge of the surface is passed so that for somebody who stands along the normal the surface is on the left. The field $F$ is smooth on $S$ and near it. Then
 $$\oint_{\partial S}F\cdot dr=\iint_S\operatorname{rot}F\cdot n\,dS.$$
 :::
 

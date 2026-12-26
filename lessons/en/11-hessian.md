@@ -58,6 +58,7 @@ The first one has a bottom, the second one a saddle: it goes down along the $y$ 
 The tangent plane knows the height and the slope. Let us add the bend.
 
 ::: def Taylor's formula of the second degree
+If the second derivatives of $f$ are continuous near $p$, then
 $$f(p+h)=f(p)+\nabla f\cdot h+\tfrac12\,h\cdot Hh+o(|h|^2)$$
 :::
 

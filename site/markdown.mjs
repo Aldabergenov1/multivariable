@@ -42,6 +42,7 @@ function render(text, where) {
     text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_, c) => `\n\n${tex(c, true)}\n\n`).replace(/\$([^$]+)\$/g, (_, c) => tex(c, false));
   } catch (e) { throw new Error(`${where}: ${e.message}`); }
 
+  text = text.replace(/^(?!- |\d+\. )(.+)\n(?=(?:- |\d+\. ))/gm, '$1\n\n'); // a list right under its introduction
   const html = text.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean).map((b) => {
     if (/^\u0001\d+\u0002$/.test(b) && math[+b.slice(1, -1)].startsWith('<span class="tex display">')) return `<div class="formula">${b}</div>`;
     if (b.startsWith('## ')) return `<h2>${inline(b.slice(3))}</h2>`;

@@ -54,6 +54,10 @@ ru.forEach((lesson, k) => {
   });
 });
 
+test('a list is never glued to the paragraph above it', () => {
+  for (const l of [...ru, ...en]) assert.ok(!/<p>(?:(?!<\/p>)[^])*(?:^| )(?:- |1\. )/.test(l.html.replace(/<code>.*?<\/code>/g, '')), l.id);
+});
+
 test('formulas are sent to the browser as TeX: ready-made ones weigh ten times more, and phones close such a page', () => {
   const pages = [...ru, ...en].map((l) => l.html);
   assert.ok(pages.every((html) => !html.includes('class="katex"')));

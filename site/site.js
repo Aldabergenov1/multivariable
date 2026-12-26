@@ -197,9 +197,17 @@ function typeset(root) {
   return root;
 }
 
+/** In the lessons the right answer stands wherever its author put it, most often in the middle: the options come in a new order every time. */
+function shuffleOptions(node) {
+  const pairs = [...node.querySelectorAll('.option')].map((o) => [o, o.nextElementSibling]);
+  for (let k = pairs.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [pairs[k], pairs[j]] = [pairs[j], pairs[k]]; }
+  node.append(...pairs.flat());
+}
+
 const setup = {
   // One choice per attempt: after an answer the options are locked until "Try again" is pressed.
   quiz(node, win) {
+    shuffleOptions(node);
     const options = [...node.querySelectorAll('.option')];
     const reset = button(t().again, 'plain', () => {
       for (const o of options) { o.disabled = false; o.classList.remove('right', 'wrong'); o.nextElementSibling.hidden = true; }
